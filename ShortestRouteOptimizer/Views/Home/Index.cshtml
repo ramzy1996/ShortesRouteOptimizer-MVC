@@ -1,0 +1,80 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+@model ShortestRouteOptimizer.ViewModels.RouteViewModel
+
+<div class="header">
+    <h1>Dijkstra’s Algorithm Calculator</h1>
+    <p>Discovering Optimal Routes Through Nodes Using Dijkstra's Method</p>
+</div>
+
+<div class="main-card">
+    <form asp-action="CalculateRoute" method="post">
+        <div class="section">
+            <h3 class="form-header">
+                Select Path
+            </h3>
+
+            <div class="form-group">
+                <label asp-for="FromNode" for="fromNode">From Node</label>
+                <select asp-for="FromNode" id="fromNode" class="form-control" asp-items="@(new SelectList(Model.AvailableNodes))" required>
+                    <option value="" disabled selected>Select</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ToNode" for="toNode">To Node</label>
+                <select asp-for="ToNode" id="toNode" class="form-control" asp-items="@(new SelectList(Model.AvailableNodes))" required>
+                    <option value="" disabled selected>Select</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn btn-clear" onclick="clearForm()">
+                    Clear
+                </button>
+                <button type="submit" class="btn btn-calculate">
+                    Calculate
+                    <img src="~/assets/calculator.svg" alt="">
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <div class="image-section" id="imageSection" style="@(Model.Result?.NodeNames?.Any() == true ? "display:none" : "display:flex")">
+        <img src="~/assets/right-image.svg" height="205" width="190" alt="">
+    </div>
+
+    @if (Model.Result?.NodeNames?.Any() == true)
+    {
+        <div class="section result-section" id="resultSection" style="display:flex">
+            <h4 class="result-header">
+                Result
+            </h4>
+
+            <div class="result-card">
+                <div id="pathResult">
+                    From Node Name = "@Model.FromNode", To Node Name = "@Model.ToNode": @string.Join(" → ", Model.Result.NodeNames)
+                </div>
+                <div id="distanceResult">
+                    Total Distance: @Model.Result.Distance
+                </div>
+            </div>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(Model.FromNode) && !string.IsNullOrEmpty(Model.ToNode))
+    {
+        <div class="section result-section" id="resultSection" style="display:flex">
+            <h4 class="result-header">
+                Result
+            </h4>
+
+            <div class="result-card">
+                <div id="pathResult">
+                    No path found from "@Model.FromNode" to "@Model.ToNode"
+                </div>
+            </div>
+        </div>
+    }
+</div>
